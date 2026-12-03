@@ -23,11 +23,26 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Verify Chrome & ChromeDriver compatibility
+        run: |
+          CHROME_VER=$(google-chrome --version 2>/dev/null | grep -oE '[0-9]+' | head -n1 || true)
+          DRIVER_PATH=$(command -v chromedriver || true)
+          DRIVER_VER=$(chromedriver --version 2>/dev/null | grep -oE '[0-9]+' | head -n1 || true)
+          echo "Chrome major version: ${CHROME_VER:-not found}"
+          echo "ChromeDriver major version: ${DRIVER_VER:-not found} (${DRIVER_PATH:-none})"
+          if [ -n "$DRIVER_PATH" ] && [ "$CHROME_VER" != "$DRIVER_VER" ]; then
+            echo "⚠️ Version mismatch — removing $DRIVER_PATH so Selenium Manager downloads the matching version"
+            sudo rm -f "$DRIVER_PATH"
+          fi
+
       - name: Install Dependencies
         run: |
+          python -m pip install --upgrade pip
           pip install pandas selenium webdriver-manager beautifulsoup4 lxml html5lib requests xlrd openpyxl
 
       - name: Run SET Scraper
+        env:
+          PYTHONUNBUFFERED: '1'
         run: python set_github.py
 
       - name: Commit and Push Changes
