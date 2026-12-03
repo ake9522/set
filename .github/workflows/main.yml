@@ -34,6 +34,11 @@ jobs:
         run: |
           git config --global user.name "GitHub Action Bot"
           git config --global user.email "actions@github.com"
-          git add *.xls *.csv data_factsheet/*.csv
-          # ถ้าไม่มีข้อมูลใหม่ ไม่ต้อง Commit เพื่อป้องกัน Error
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update SET data: $(date)" && git push)
+          git add -f -A *.xls *.csv data_factsheet/ 2>/dev/null || true
+          if git diff --staged --quiet; then
+            echo "ไม่มีข้อมูลใหม่ ข้ามการ Commit"
+          else
+            git commit -m "Auto-update SET data: $(TZ=Asia/Bangkok date '+%Y-%m-%d %H:%M ICT')"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push
+          fi
