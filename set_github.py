@@ -97,8 +97,7 @@ def create_driver():
     max_init_retries = 3
     for i in range(max_init_retries):
         try:
-            service = Service(ChromeDriverManager().install())
-            driver = webdriver.Chrome(service=service, options=options)
+            driver = webdriver.Chrome(options=options)
             driver.set_page_load_timeout(45)
             return driver
         except Exception as e:
